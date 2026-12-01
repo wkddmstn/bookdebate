@@ -48,9 +48,9 @@ window.Store = (function () {
 // 발표 화면의 슬라이드 번호 → 청중 폰에서 열리는 진료(부)
 window.partForSlide = function (n) {
   if (n == null) return 99;          // 발표 화면이 없으면(혼자 체험할 때) 제한 없음
-  if (n >= 23) return 5;
-  if (n >= 18) return 4;
-  if (n >= 14) return 3;
+  if (n >= 24) return 5;
+  if (n >= 19) return 4;
+  if (n >= 15) return 3;
   if (n >= 9) return 2;
   if (n >= 6) return 1;
   return 0;

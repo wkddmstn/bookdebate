@@ -42,7 +42,7 @@ html,body{margin:0;height:100%;background:#2b2018;overflow:hidden;font-family:"B
 <div id="mode"></div>
 <script>
 {
-const N=27, W=13.333, H=7.5;
+const N=28, W=13.333, H=7.5;
 const stage=document.getElementById('stage'), img=document.getElementById('slide'), ovs=document.getElementById('ovs');
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const box=(x,y,w,h)=>`left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;
@@ -75,8 +75,8 @@ const vals=v=>v?Object.values(v):[];
 {const d=ov(9,`<div class="abs pill" style="${box(1.3,6.15,5.6,0.5)};background:#3E2A1F;color:#FFFDF8;font-size:calc(var(--u)*0.24)">우리 반 누적 이불킥&nbsp;<b id="kk" style="color:#F4BE3C">0</b>회&nbsp;·&nbsp;<span id="kn">0</span>명 참여</div>`);
  Store.on('p2',v=>{const a=vals(v).map(Number).filter(x=>x>=0);d.querySelector('#kk').textContent=a.reduce((x,y)=>x+y,0).toLocaleString();d.querySelector('#kn').textContent=a.length});}
 
-// 14: 3부 모두가 그린 원
-{const d=ov(14,`<div class="abs" id="c3" style="${box(7.35,3.12,5.0,3.55)};background:#FFFDF8;border-radius:.2em;display:none">
+// 15: 3부 모두가 그린 원
+{const d=ov(15,`<div class="abs" id="c3" style="${box(7.35,3.12,5.0,3.55)};background:#FFFDF8;border-radius:.2em;display:none">
   <canvas id="cv3" style="position:absolute;left:4%;top:4%;width:52%;height:84%"></canvas>
   <div style="position:absolute;left:60%;top:8%;right:4%;font-size:calc(var(--u)*0.2);line-height:1.5">
    <div style="color:#9A8270">우리 반이 그린 원</div><div style="font-size:calc(var(--u)*0.45);color:#E9805F"><span id="n3">0</span>개</div>
@@ -90,20 +90,20 @@ const vals=v=>v?Object.values(v):[];
    const S=Math.min(W2,H2)*0.46,cx=W2/2,cy=H2/2;g.lineWidth=2.5;g.lineCap='round';g.lineJoin='round';
    a.forEach((e,i)=>{g.strokeStyle=i%2?'rgba(233,128,95,.45)':'rgba(244,190,60,.6)';g.beginPath();e.pts.forEach((p,j)=>{const X=cx+p[0]*S,Y=cy+p[1]*S;j?g.lineTo(X,Y):g.moveTo(X,Y)});g.stroke()})})});}
 
-// 18: 4부 '화났다'로 읽은 비율 (슬라이드에 보이는 답장: 네. / ㅇㅇ / ㅋ)
+// 19: 4부 '화났다'로 읽은 비율 (슬라이드에 보이는 답장: 네. / ㅇㅇ / ㅋ)
 {const idx=[0,1,3];let h=`<div class="abs" style="${box(1.3,6.12,2.2,0.3)};font-size:calc(var(--u)*0.15);color:#E9805F">옆 숫자: 화났다로 읽은 비율</div>`;
  idx.forEach((m,i)=>h+=`<div class="abs pill" id="a4_${i}" style="${box(2.9,3.97+i*0.75,0.62,0.44)};background:#FBE0D5;color:#E9805F;font-size:calc(var(--u)*0.18)">-</div>`);
- const d=ov(18,h);
+ const d=ov(19,h);
  Store.on('p4',v=>{const a=vals(v).filter(e=>e&&e.j);idx.forEach((m,i)=>{const r=a.filter(e=>e.j.length>m);const n=r.filter(e=>e.j[m]===2).length;d.querySelector('#a4_'+i).textContent=r.length?Math.round(n/r.length*100)+'%':'-'})});}
 
-// 23: 5부 선택 비율
+// 24: 5부 선택 비율
 {let h='';for(let i=0;i<4;i++)h+=`<div class="abs" id="b5_${i}" style="${box(5.3,3.8+i*0.58,0,0.48)};background:rgba(233,128,95,.2);border-radius:999px;transition:width .6s"></div><div class="abs" id="t5_${i}" style="${box(11.0,3.8+i*0.58,1.05,0.48)};display:flex;align-items:center;justify-content:flex-end;font-size:calc(var(--u)*0.2);color:#E9805F">0%</div>`;
- const d=ov(23,h);
+ const d=ov(24,h);
  Store.on('p5',v=>{const c=[0,0,0,0];vals(v).forEach(k=>{if(k>=0&&k<4)c[k]++});const t=c.reduce((a,b)=>a+b,0);
   c.forEach((n,i)=>{const p=t?n/t:0;d.querySelector('#b5_'+i).style.width=(p*6.85/W*100)+'%';d.querySelector('#t5_'+i).textContent=Math.round(p*100)+'%'})});}
 
-// 26: 공유된 고민
-{const d=ov(26,`<div class="abs" id="wl" style="${box(1.0,2.15,7.7,4.45)};display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:22%;gap:3% 2.5%;overflow:hidden;align-content:start;background:#FFFDF8;visibility:hidden"></div>`);
+// 27: 공유된 고민
+{const d=ov(27,`<div class="abs" id="wl" style="${box(1.0,2.15,7.7,4.45)};display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:22%;gap:3% 2.5%;overflow:hidden;align-content:start;background:#FFFDF8;visibility:hidden"></div>`);
  const wl=d.querySelector('#wl');let list=[];
  Store.on('worries',v=>{list=v?Object.entries(v).map(([k,e])=>Object.assign({k},e)).sort((a,b)=>(b.ts||0)-(a.ts||0)):[];
   wl.style.visibility=list.length?'visible':'hidden';wl.innerHTML=list.slice(0,8).map(e=>`<div class="wc" data-k="${esc(e.k)}">${esc(e.t)}</div>`).join('')||'';});
