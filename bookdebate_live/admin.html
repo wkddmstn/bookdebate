@@ -37,7 +37,7 @@ button.warn{background:#E9805F}
 <div class="card"><div class="sub" style="margin:0 0 8px">발표 전에 테스트 응답을 지워 주세요</div><button class="warn" id="reset" style="width:100%">응답 전체 초기화</button><p id="msg"></p></div>
 <script>
 {
-const $=s=>document.querySelector(s);const N=28;let cur=null;
+const $=s=>document.querySelector(s);const N=29;let cur=null;
 $('#mode').textContent=Store.mode==='firebase'?'Firebase에 연결됨':'체험 모드 (같은 브라우저 탭끼리만 연결)';
 const partName=n=>{const p=partForSlide(n);return p>=1&&p<=5?`청중 폰: ${p}부 진료까지 열림`:'청중 폰: 접수 단계'};
 Store.on('state/slide',n=>{cur=n||null;$('#cur').textContent=cur?cur+' / '+N:'-';$('#part').textContent=cur?partName(cur):'발표 화면이 아직 열리지 않았어요';if(cur)$('#th').src='slides/'+String(cur).padStart(2,'0')+'.png'});

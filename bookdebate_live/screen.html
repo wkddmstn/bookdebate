@@ -46,7 +46,7 @@ html,body{margin:0;height:100%;background:#2b2018;overflow:hidden;font-family:"B
 <div id="mode"></div>
 <script>
 {
-const N=28, W=13.333, H=7.5;
+const N=29, W=13.333, H=7.5;
 const stage=document.getElementById('stage'), img=document.getElementById('slide'), ovs=document.getElementById('ovs');
 const esc=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const box=(x,y,w,h)=>`left:${x/W*100}%;top:${y/H*100}%;width:${w/W*100}%;height:${h/H*100}%`;
@@ -100,14 +100,22 @@ const vals=v=>v?Object.values(v):[];
  const d=ov(19,h);
  Store.on('p4',v=>{const a=vals(v).filter(e=>e&&e.j);idx.forEach((m,i)=>{const r=a.filter(e=>e.j.length>m);const n=r.filter(e=>e.j[m]===2).length;d.querySelector('#a4_'+i).textContent=r.length?Math.round(n/r.length*100)+'%':'-'})});}
 
-// 24: 5부 선택 비율
+// 20: 4부 마음의 돌 (관계형 / 자기비판형 / 둘 다)
+{const d=ov(20,`<div class="abs pill" style="${box(1.25,5.3,3.6,0.55)};background:#FFFDF8;color:#B07A0C;font-size:calc(var(--u)*0.22)">우리 반 <b id="d0" style="margin:0 .3em;font-weight:400">0%</b></div>
+ <div class="abs pill" style="${box(7.25,5.3,3.6,0.55)};background:#FFFDF8;color:#E9805F;font-size:calc(var(--u)*0.22)">우리 반 <b id="d1" style="margin:0 .3em;font-weight:400">0%</b></div>
+ <div class="abs" style="${box(8.6,6.3,3.7,0.6)};display:flex;align-items:center;justify-content:flex-end;color:#F4BE3C;font-size:calc(var(--u)*0.2)">둘 다 고른 사람&nbsp;<span id="d2">0%</span></div>`);
+ Store.on('p4',v=>{const a=vals(v).filter(e=>e&&e.st&&e.st.length);const rel=[0,2,4];const c=[0,0,0];
+  a.forEach(e=>{const r=e.st.filter(k=>rel.includes(k)).length;c[r===e.st.length?0:r===0?1:2]++});const t=a.length||1;
+  ['d0','d1','d2'].forEach((id,i)=>d.querySelector('#'+id).textContent=Math.round(c[i]/t*100)+'%')});}
+
+// 25: 5부 선택 비율
 {let h='';for(let i=0;i<4;i++)h+=`<div class="abs" id="b5_${i}" style="${box(5.3,3.8+i*0.58,0,0.48)};background:rgba(233,128,95,.2);border-radius:999px;transition:width .6s"></div><div class="abs" id="t5_${i}" style="${box(11.0,3.8+i*0.58,1.05,0.48)};display:flex;align-items:center;justify-content:flex-end;font-size:calc(var(--u)*0.2);color:#E9805F">0%</div>`;
- const d=ov(24,h);
+ const d=ov(25,h);
  Store.on('p5',v=>{const c=[0,0,0,0];vals(v).forEach(k=>{if(k>=0&&k<4)c[k]++});const t=c.reduce((a,b)=>a+b,0);
   c.forEach((n,i)=>{const p=t?n/t:0;d.querySelector('#b5_'+i).style.width=(p*6.85/W*100)+'%';d.querySelector('#t5_'+i).textContent=Math.round(p*100)+'%'})});}
 
-// 27: 공유된 고민
-{const d=ov(27,`<div class="abs pill" style="${box(9.2,5.4,2.1,0.5)};background:#FBE0D5;color:#E9805F;font-size:calc(var(--u)*0.2)">쌓인 고민 <span id="wn" style="margin-left:.3em">0</span>개</div><div class="abs" id="wl" style="${box(1.0,2.15,7.7,4.45)};display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:calc(var(--u)*0.95);gap:calc(var(--u)*0.12);overflow-y:auto;align-content:start;background:#FFFDF8;visibility:hidden;scrollbar-width:thin"></div>`);
+// 28: 공유된 고민
+{const d=ov(28,`<div class="abs pill" style="${box(9.2,5.4,2.1,0.5)};background:#FBE0D5;color:#E9805F;font-size:calc(var(--u)*0.2)">쌓인 고민 <span id="wn" style="margin-left:.3em">0</span>개</div><div class="abs" id="wl" style="${box(1.0,2.15,7.7,4.45)};display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:calc(var(--u)*0.95);gap:calc(var(--u)*0.12);overflow-y:auto;align-content:start;background:#FFFDF8;visibility:hidden;scrollbar-width:thin"></div>`);
  const wl=d.querySelector('#wl');let list=[];
  Store.on('worries',v=>{list=v?Object.entries(v).map(([k,e])=>Object.assign({k},e)).sort((a,b)=>(b.ts||0)-(a.ts||0)):[];
   wl.style.visibility=list.length?'visible':'hidden';d.querySelector('#wn').textContent=list.length;wl.innerHTML=list.map(e=>`<div class="wc" data-k="${esc(e.k)}">${esc(e.t)}</div>`).join('')||'';});
