@@ -25,6 +25,10 @@ html,body{margin:0;height:100%;background:#2b2018;overflow:hidden;font-family:"B
 #mode{position:fixed;left:12px;bottom:12px;font-size:12px;color:#c9b48e;font-family:system-ui}
 .wc{background:#FFFDF8;border:1.5px solid #E8D6B4;border-radius:.6em;padding:.6em .8em;font-size:calc(var(--u)*0.2);line-height:1.45;cursor:pointer;overflow:hidden;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
 .wc.pick{border-color:#E9805F;background:#FBE0D5}
+.mail{position:absolute;right:1.6%;top:2.6%;display:flex;align-items:center;gap:.55em;background:#FFFDF8;border:1.5px solid #E8D6B4;border-radius:.7em;padding:.55em .9em .55em .7em;font-size:calc(var(--u)*0.2);box-shadow:0 6px 18px rgba(62,42,31,.18);transform:translateX(130%);transition:transform .45s cubic-bezier(.2,.9,.3,1.2)}
+.mail.in{transform:translateX(0)}
+.mail .ic{width:2em;height:2em;border-radius:50%;background:#E9805F;display:flex;align-items:center;justify-content:center;flex:none}
+.mail b{color:#E9805F;font-weight:400}
 #big{position:absolute;inset:0;background:rgba(62,42,31,.55);display:none;align-items:center;justify-content:center}
 #big.on{display:flex}
 #big div{background:#FFFDF8;border-radius:.4em;padding:1.2em 1.4em;max-width:70%;font-size:calc(var(--u)*0.42);line-height:1.5;text-align:center}
@@ -37,7 +41,7 @@ html,body{margin:0;height:100%;background:#2b2018;overflow:hidden;font-family:"B
 <script src="store.js"></script>
 </head>
 <body>
-<div id="stage"><img id="slide" alt=""><div id="ovs"></div><div id="hearts"></div><div id="hc">♥ 0</div><div id="big"><div id="bigt"></div></div></div>
+<div id="stage"><img id="slide" alt=""><div id="ovs"></div><div id="hearts"></div><div id="hc">♥ 0</div><div class="mail" id="mail"><span class="ic"><svg viewBox="0 0 24 24" width="62%" height="62%"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="#FFFDF8" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="#FFFDF8" stroke-width="2" stroke-linejoin="round"/></svg></span><span>고민 적립 <b id="mailn">+1</b></span></div><div id="big"><div id="bigt"></div></div></div>
 <div id="nav"><button id="prev">이전</button><span id="pg" style="color:#FFFDF8;font:14px system-ui;align-self:center;padding:0 6px"></span><button id="next">다음</button><button id="fs">전체 화면</button></div>
 <div id="mode"></div>
 <script>
@@ -103,13 +107,17 @@ const vals=v=>v?Object.values(v):[];
   c.forEach((n,i)=>{const p=t?n/t:0;d.querySelector('#b5_'+i).style.width=(p*6.85/W*100)+'%';d.querySelector('#t5_'+i).textContent=Math.round(p*100)+'%'})});}
 
 // 27: 공유된 고민
-{const d=ov(27,`<div class="abs" id="wl" style="${box(1.0,2.15,7.7,4.45)};display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:22%;gap:3% 2.5%;overflow:hidden;align-content:start;background:#FFFDF8;visibility:hidden"></div>`);
+{const d=ov(27,`<div class="abs pill" style="${box(9.2,5.4,2.1,0.5)};background:#FBE0D5;color:#E9805F;font-size:calc(var(--u)*0.2)">쌓인 고민 <span id="wn" style="margin-left:.3em">0</span>개</div><div class="abs" id="wl" style="${box(1.0,2.15,7.7,4.45)};display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:calc(var(--u)*0.95);gap:calc(var(--u)*0.12);overflow-y:auto;align-content:start;background:#FFFDF8;visibility:hidden;scrollbar-width:thin"></div>`);
  const wl=d.querySelector('#wl');let list=[];
  Store.on('worries',v=>{list=v?Object.entries(v).map(([k,e])=>Object.assign({k},e)).sort((a,b)=>(b.ts||0)-(a.ts||0)):[];
-  wl.style.visibility=list.length?'visible':'hidden';wl.innerHTML=list.slice(0,8).map(e=>`<div class="wc" data-k="${esc(e.k)}">${esc(e.t)}</div>`).join('')||'';});
+  wl.style.visibility=list.length?'visible':'hidden';d.querySelector('#wn').textContent=list.length;wl.innerHTML=list.map(e=>`<div class="wc" data-k="${esc(e.k)}">${esc(e.t)}</div>`).join('')||'';});
  wl.addEventListener('click',ev=>{const c=ev.target.closest('.wc');if(!c)return;const e=list.find(x=>x.k===c.dataset.k);if(!e)return;c.classList.add('pick');
   document.getElementById('bigt').textContent=e.t;document.getElementById('big').classList.add('on')});
  document.getElementById('big').addEventListener('click',()=>document.getElementById('big').classList.remove('on'));}
+
+// 고민 적립 알림
+{let last=null,q=0,tm;const m=document.getElementById('mail'),n=document.getElementById('mailn');
+ Store.on('worries',v=>{const c=v?Object.keys(v).length:0;if(last!==null&&c>last){q+=c-last;n.textContent='+'+q;m.classList.add('in');clearTimeout(tm);tm=setTimeout(()=>{m.classList.remove('in');q=0},2800)}last=c});}
 
 // 하트
 {let last=null;const hb=document.getElementById('hearts'),hc=document.getElementById('hc');

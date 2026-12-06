@@ -65,6 +65,12 @@ input[type=range]{width:100%;accent-color:var(--acc);height:44px}
 .heartbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:center;padding:14px 16px calc(14px + env(safe-area-inset-bottom))}
 #heart{display:flex;align-items:center;gap:8px;min-height:54px;padding:0 28px;border-radius:999px;border:0;background:var(--paper);color:var(--acc);font-weight:400;box-shadow:0 2px 0 rgba(63,50,38,.12)}
 #heart:active{transform:scale(.94)}
+.heartbar{gap:10px}
+#ask{display:flex;align-items:center;gap:8px;min-height:54px;padding:0 20px;border-radius:999px;border:0;background:var(--ink);color:var(--paper);box-shadow:0 2px 0 rgba(63,50,38,.12)}
+#sheet{position:fixed;inset:0;z-index:9;background:rgba(43,32,24,.45);display:none;align-items:flex-end;justify-content:center}
+#sheet.on{display:flex}
+#sheet .box{width:100%;max-width:480px;background:var(--paper);border-radius:20px 20px 0 0;padding:22px 20px calc(20px + env(safe-area-inset-bottom))}
+#sheet textarea{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;background:#fff;color:var(--ink);resize:vertical}
 .fx{position:fixed;inset:0;pointer-events:none;z-index:7;overflow:hidden}
 .fh{position:absolute;bottom:74px;color:var(--acc);animation:up 1.6s ease-out forwards}
 @keyframes up{to{transform:translate(var(--dx),-60vh) scale(1.4);opacity:0}}
@@ -79,8 +85,9 @@ input[type=range]{width:100%;accent-color:var(--acc);height:44px}
 <body>
 <header class="top"><div class="brand"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="2" width="20" height="20" rx="6" fill="#C9694A"/><path d="M12 7v10M7 12h10" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>마음 진료소</div><div class="dots" id="dots" aria-label="진행 상황"></div></header>
 <main id="app"></main>
-<div class="heartbar"><button id="heart" aria-label="공감하기"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.7 3.8 6.9C19 15.6 12 20 12 20z" fill="currentColor"/></svg>공감 <span id="hc">0</span></button></div>
+<div class="heartbar"><button id="ask" aria-label="질문이나 고민 남기기"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M4 7l8 6 8-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg>고민 남기기</button><button id="heart" aria-label="공감하기"><svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.7 3.8 6.9C19 15.6 12 20 12 20z" fill="currentColor"/></svg>공감 <span id="hc">0</span></button></div>
 <div class="fx" id="fx"></div>
+<div id="sheet" role="dialog" aria-modal="true" aria-labelledby="sht"><div class="box"><p class="tag">고민 처방 시간</p><h2 id="sht" style="margin:0 0 6px">질문이나 고민을 남겨 주세요</h2><p class="sub" style="margin:0 0 12px">익명으로 전달되고, 마지막에 패널들이 함께 이야기해요</p><textarea id="sq" maxlength="200" placeholder="언제든 떠오를 때 적어 주세요"></textarea><p class="err" id="se"></p><div class="row" style="margin-top:8px"><button class="ghost" id="sc">닫기</button><button class="btn" id="ss">익명으로 보내기</button></div></div></div>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -142,7 +149,7 @@ const steps=[
 const d=()=>{$('#L').innerHTML=LOCK.map((t,i)=>`<button class="opt ${S.lock===i?'on':S.lock>=0?'dim':''}" data-i="${i}"><span>${t}</span>${lockSvg(S.lock===i)}</button>`).join('');$('#L').querySelectorAll('.opt').forEach(b=>b.onclick=()=>{const i=+b.dataset.i;if(S.lock<0)S.lockSec=Math.max(1,Math.round((Date.now()-t0)/1000));else if(S.lock!==i)S.lockChg++;S.lock=i;d();$('#nx').disabled=false})};d();onNext(()=>done(1,2))}},
 
 {p:2,r(){let st='ready';app.innerHTML=card(`${head(2,'이불킥')}<h2>민망했던 순간만큼<br>10초 동안 이불을 차세요!</h2><div class="timer"><b id="tb"></b></div><button class="blanket" id="bk"><svg viewBox="0 0 140 44" width="120" aria-hidden="true"><path d="M4 26Q20 8 36 26T68 26T100 26T136 26" fill="none" stroke="currentColor" stroke-width="3"/><path d="M4 38Q20 20 36 38T68 38T100 38T136 38" fill="none" stroke="currentColor" stroke-width="3"/></svg><span class="big" id="kc">시작</span><span id="kl" style="font-size:14px">탭하면 시작돼요</span></button><div class="spacer"></div>${btn('다 찼어요',true)}`);
-$('#bk').onclick=()=>{if(st==='ready'){st='run';S.kicks=0;$('#kc').textContent='0';$('#kl').textContent='연타!';$('#nx').disabled=true;const t0=Date.now();every(()=>{const e=(Date.now()-t0)/1000;$('#tb').style.width=Math.max(0,100-e*10)+'%';if(e>=10){clearT();st='ready';$('#kl').textContent='끝! 다시 하려면 탭';$('#nx').disabled=false}},50);return}if(st==='run'){S.kicks++;$('#kc').textContent=S.kicks}};onNext(()=>{clearT();done(2,3)})}},
+$('#bk').onclick=()=>{if(st==='ready'){st='run';S.kicks=0;$('#kc').textContent='0';$('#kl').textContent='연타!';$('#nx').disabled=true;const t0=Date.now();every(()=>{const e=(Date.now()-t0)/1000;$('#tb').style.width=Math.max(0,100-e*10)+'%';if(e>=10){clearT();st='done';$('#kl').textContent='끝! 아래 버튼을 눌러 주세요';$('#bk').disabled=true;$('#bk').style.opacity='.55';$('#nx').disabled=false}},50);return}if(st==='run'){S.kicks++;$('#kc').textContent=S.kicks}};onNext(()=>{clearT();done(2,3)})}},
 
 {p:3,r(){app.innerHTML=card(`${head(3,'완벽주의')}<h2>손가락으로 완벽한 원을<br>그려 보세요</h2><canvas class="pad" id="cv"></canvas><div class="row"><button class="ghost" id="rd">다시 그리기</button><button class="btn" id="ok">이걸로 제출</button></div>`);
 const cv=$('#cv'),ctx=cv.getContext('2d'),dpr=window.devicePixelRatio||1,W=cv.clientWidth;cv.width=W*dpr;cv.height=W*dpr;ctx.scale(dpr,dpr);ctx.lineWidth=5;ctx.lineCap='round';ctx.lineJoin='round';ctx.strokeStyle='#3F3226';
@@ -161,9 +168,9 @@ $('#r').oninput=e=>{S.fGiven=+e.target.value;$('#v').textContent=S.fGiven};onNex
 {p:3,r(){app.innerHTML=card(`${head(3,'완벽주의')}<h2>이번엔 내가 그린 원이에요.<br>몇 점 줄래요?</h2>${drawing(S.pts)}<div class="big" style="text-align:center;color:var(--acc)" id="v">${S.sGiven}</div><input type="range" min="0" max="100" step="1" value="${S.sGiven}" id="r" aria-label="내 원 점수"><div class="spacer"></div>${btn('채점 완료')}`);
 $('#r').oninput=e=>{S.sGiven=+e.target.value;$('#v').textContent=S.sGiven};onNext(()=>done(3,6))}},
 
-{p:4,r(){let i=0;S.judge=[];app.innerHTML=card(`${head(4,'퍼즐 놀이')}<h2 id="q">짧은 답장이 하나씩 와요.<br>1초 안에 느낌대로 골라 주세요!</h2><div id="g" style="display:flex;flex-direction:column;flex:1"><div class="spacer"></div><button class="btn" id="go">시작</button></div>`);
-const run=()=>{if(i>=MSGS.length){clearT();go(7);return}const [who,m]=MSGS[i];$('#q').textContent=`답장 ${i+1} / 5`;$('#g').innerHTML=`<p class="who">${who}</p><div class="bubble">${m}</div><div class="spacer"></div><div class="timer"><b id="tb" style="transition:width 1.6s linear"></b></div><div class="faces">${['좋은 뜻','그냥','화났다'].map((t,k)=>`<button data-k="${k}">${faceSvg(k)}${t}</button>`).join('')}</div>`;requestAnimationFrame(()=>requestAnimationFrame(()=>{const tb=$('#tb');if(tb)tb.style.width='0%'}));
-const fin=k=>{clearT();S.judge.push(k);i++;run()};$('#g').querySelectorAll('.faces button').forEach(b=>b.onclick=()=>fin(+b.dataset.k));later(()=>fin(null),1600)};
+{p:4,r(){let i=0;S.judge=[];app.innerHTML=card(`${head(4,'퍼즐 놀이')}<h2 id="q">짧은 답장이 하나씩 와요.<br>3초 안에 느낌대로 골라 주세요!</h2><div id="g" style="display:flex;flex-direction:column;flex:1"><div class="spacer"></div><button class="btn" id="go">시작</button></div>`);
+const run=()=>{if(i>=MSGS.length){clearT();go(7);return}const [who,m]=MSGS[i];$('#q').textContent=`답장 ${i+1} / 5`;$('#g').innerHTML=`<p class="who">${who}</p><div class="bubble">${m}</div><div class="spacer"></div><div class="timer"><b id="tb" style="transition:width 3s linear"></b></div><div class="faces">${['좋은 뜻','그냥','화났다'].map((t,k)=>`<button data-k="${k}">${faceSvg(k)}${t}</button>`).join('')}</div>`;requestAnimationFrame(()=>requestAnimationFrame(()=>{const tb=$('#tb');if(tb)tb.style.width='0%'}));
+const fin=k=>{clearT();S.judge.push(k);i++;run()};$('#g').querySelectorAll('.faces button').forEach(b=>b.onclick=()=>fin(+b.dataset.k));later(()=>fin(null),3000)};
 $('#go').onclick=run}},
 
 {p:4,r(){S.stones=[];const order=[0,1,2,3,4,5].sort(()=>Math.random()-.5);const sh=['46% 54% 52% 48% / 58% 44% 56% 42%','58% 42% 45% 55% / 48% 60% 40% 52%','40% 60% 55% 45% / 52% 46% 54% 48%','52% 48% 60% 40% / 44% 56% 46% 54%','48% 52% 42% 58% / 60% 42% 58% 40%','55% 45% 50% 50% / 46% 58% 42% 54%'];
@@ -225,6 +232,14 @@ function worryForm(sec){
 function dots(p){$('#dots').innerHTML=[1,2,3,4,5].map(i=>`<i class="${i<=p?'on':''}"></i>`).join('')}
 function go(n){clearT();window.scrollTo(0,0);dots(steps[n].p);steps[n].r()}
 
+const toast=m=>{const t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),500)},2200)};
+$('#ask').onclick=()=>{$('#sheet').classList.add('on');$('#se').textContent='';setTimeout(()=>$('#sq').focus(),50)};
+$('#sc').onclick=()=>$('#sheet').classList.remove('on');
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').classList.remove('on')};
+$('#sq').oninput=()=>{$('#se').textContent=''};
+$('#ss').onclick=()=>{const t=$('#sq').value.trim();if(!t){$('#se').textContent='내용을 먼저 적어 주세요';return}
+ try{Store.push('worries',{t,ts:Date.now()})}catch(e){}
+ $('#sq').value='';$('#sheet').classList.remove('on');toast('익명으로 전달됐어요');};
 let hc=0,toasted=false;
 $('#heart').onclick=()=>{hc++;try{Store.inc('hearts')}catch(e){};$('#hc').textContent=hc;const fx=$('#fx');for(let k=0;k<3;k++){const h=document.createElement('div');h.className='fh';h.style.left=(50+(Math.random()-.5)*16)+'%';h.style.setProperty('--dx',((Math.random()-.5)*120)+'px');h.style.animationDelay=(k*.12)+'s';h.innerHTML='<svg width="26" height="26" viewBox="0 0 24 24"><path d="M12 20s-7-4.4-9.2-8.6C1.2 8.2 3 4.5 6.6 4.5c2.1 0 3.4 1.2 4.4 2.6 1-1.4 2.3-2.6 4.4-2.6 3.6 0 5.4 3.7 3.8 6.9C19 15.6 12 20 12 20z" fill="currentColor"/></svg>';fx.appendChild(h);setTimeout(()=>h.remove(),2000)}
 if(!toasted){toasted=true;const t=document.createElement('div');t.className='toast';t.textContent='하트가 발표 화면에 떠올라요';document.body.appendChild(t);setTimeout(()=>{t.style.opacity=0;setTimeout(()=>t.remove(),500)},2400)}};
